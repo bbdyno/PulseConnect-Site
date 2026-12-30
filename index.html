@@ -4,524 +4,404 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PulseConnect</title>
-<meta name="description" content="Apple Watch 건강 데이터를 더 깊이 분석합니다.">
-<meta name="theme-color" content="#070B14">
+<meta name="description" content="Apple Watch 센서 데이터를 분석해 바디 배터리, 스트레스, 훈련 부하를 계산합니다.">
+<meta name="theme-color" content="#FAFAF7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#070B14;
-  --fg:#E8ECF4;
-  --dim:#8694B2;
+  --bg:#FAFAF7;
+  --bg-warm:#F0ECE5;
+  --bg-dark:#161616;
+  --fg:#161616;
+  --fg2:#7A7A73;
+  --fg3:rgba(0,0,0,0.3);
+  --fg-inv:#FAFAF7;
+  --fg-inv2:rgba(255,255,255,0.45);
   --accent:#1A9B8E;
-  --surface:#0D1219;
-  --border:rgba(255,255,255,.06);
-  --sans:'Noto Sans KR',system-ui,-apple-system,sans-serif;
-  --serif:'Playfair Display',Georgia,'Noto Serif KR',serif;
+  --border:rgba(0,0,0,0.08);
+  --font:'Noto Sans KR',system-ui,-apple-system,sans-serif;
 }
-html{font-size:16px}
-body{
-  background:var(--bg);color:var(--fg);
-  font-family:var(--sans);
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
-.pad{padding-left:clamp(1.5rem,5vw,6rem);padding-right:clamp(1.5rem,5vw,6rem)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:clamp(1.5rem,5vw,4rem);padding-right:clamp(1.5rem,5vw,4rem)}
 
 /* ---- NAV ---- */
-.nav{
-  position:fixed;top:0;left:0;right:0;z-index:100;
-  display:flex;justify-content:space-between;align-items:center;
-  padding:1.25rem clamp(1.5rem,5vw,6rem);
-  backdrop-filter:blur(12px);background:rgba(7,11,20,.6);
-  border-bottom:1px solid var(--border);
-}
-.nav-name{font-weight:700;font-size:.95rem;letter-spacing:-.01em}
-.nav-links{display:flex;gap:1.75rem;font-size:.8rem;font-weight:400;color:var(--dim)}
-.nav-links a{transition:color .2s}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:background .3s,box-shadow .3s}
+.nav.scrolled{background:rgba(250,250,247,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:1.25rem clamp(1.5rem,5vw,4rem);display:flex;justify-content:space-between;align-items:center}
+.nav-logo{font-weight:700;font-size:1rem;letter-spacing:-.02em}
+.nav-right{display:flex;align-items:center;gap:2rem}
+.nav-links{display:flex;gap:1.5rem;font-size:.85rem;color:var(--fg2)}
+.nav-links a{position:relative;transition:color .2s}
 .nav-links a:hover{color:var(--fg)}
-@media(max-width:640px){.nav-links{display:none}}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:1px;background:var(--fg);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{font-size:.8rem;font-weight:500;padding:.5rem 1rem;background:var(--fg);color:var(--bg);border-radius:4px;transition:opacity .2s}
+.nav-cta:hover{opacity:.8}
+@media(max-width:640px){.nav-links{display:none}.nav-cta{font-size:.75rem;padding:.45rem .85rem}}
 
 /* ---- HERO ---- */
-.hero{
-  min-height:100svh;display:flex;flex-direction:column;
-  justify-content:center;position:relative;
-  padding-top:6rem;padding-bottom:4rem;
-}
-.hero-tag{
-  display:inline-block;
-  font-size:.7rem;text-transform:uppercase;letter-spacing:.25em;font-weight:500;
-  color:var(--accent);
-  border:1px solid rgba(26,155,142,.3);border-radius:100px;
-  padding:.4rem 1rem;margin-bottom:2.5rem;
-}
-.hero h1{
-  font-family:var(--sans);font-weight:900;
-  font-size:clamp(2.6rem,7.5vw,5.5rem);
-  line-height:1.15;letter-spacing:-.03em;
-  max-width:14ch;
-}
-.hero h1 em{
-  font-family:var(--serif);font-style:italic;font-weight:400;
-  color:var(--accent);
-}
-.hero-desc{
-  margin-top:2rem;font-size:clamp(.95rem,1.6vw,1.15rem);
-  color:var(--dim);line-height:1.75;max-width:34ch;font-weight:300;
-}
-.hero-cta{
-  margin-top:3rem;display:inline-flex;align-items:center;gap:.6rem;
-  padding:.85rem 1.75rem;border:1px solid rgba(255,255,255,.12);
-  border-radius:100px;font-size:.85rem;font-weight:500;
-  color:var(--fg);transition:all .25s;
-}
-.hero-cta:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.hero-cta svg{width:18px;height:18px}
-.hero-visual{
-  position:absolute;right:clamp(2rem,8vw,10rem);top:50%;
-  transform:translateY(-50%);pointer-events:none;
-  opacity:.07;width:clamp(300px,45vw,600px);
-}
-@media(max-width:768px){.hero-visual{display:none}}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:6rem;padding-bottom:clamp(4rem,8vh,10rem)}
+.hero-content{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,6vw,6rem);align-items:end}
+.hero h1{font-size:clamp(2.8rem,7vw,5rem);font-weight:900;line-height:1.12;letter-spacing:-.035em}
+.hero-right{padding-bottom:.25rem}
+.hero-desc{font-size:clamp(.95rem,1.3vw,1.08rem);color:var(--fg2);line-height:1.8;font-weight:300;max-width:30ch}
+.hero-desc strong{color:var(--fg);font-weight:500}
+.hero-actions{margin-top:2.5rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.4rem;font-size:.85rem;font-weight:500;border-radius:4px;transition:all .2s;font-family:var(--font);cursor:pointer;border:none;text-decoration:none}
+.btn-dark{background:var(--fg);color:var(--bg)}
+.btn-dark:hover{background:#333}
+.btn-light{background:var(--fg-inv);color:var(--bg-dark)}
+.btn-light:hover{opacity:.9}
+.btn svg{width:16px;height:16px}
+@media(max-width:768px){.hero{min-height:auto;padding-top:8rem;padding-bottom:4rem}.hero-content{grid-template-columns:1fr;gap:2rem;align-items:start}.hero-right{padding-bottom:0}}
 
-/* ---- TICKER ---- */
-.ticker{
-  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-  padding:1.5rem 0;overflow:hidden;white-space:nowrap;
-}
-.ticker-track{
-  display:inline-flex;gap:3rem;
-  animation:slide 40s linear infinite;
-}
-.ticker-track span{font-size:clamp(.9rem,1.5vw,1.1rem);color:var(--dim);font-weight:300}
-.ticker-track .sep{color:var(--accent);font-weight:700}
-@keyframes slide{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+/* ---- FEAT PRIMARY (Body Battery) ---- */
+.feat-primary{background:var(--bg-warm);padding:clamp(5rem,10vw,10rem) 0}
+.feat-primary-grid{display:grid;grid-template-columns:1fr auto;gap:clamp(3rem,6vw,7rem);align-items:center}
+.feat-primary-text h2{font-size:clamp(1.7rem,3.2vw,2.6rem);font-weight:700;line-height:1.35;letter-spacing:-.02em;margin-bottom:1.5rem}
+.feat-primary-text p{color:var(--fg2);line-height:1.85;font-weight:300;font-size:clamp(.9rem,1.15vw,1.02rem);max-width:40ch}
+@media(max-width:768px){.feat-primary-grid{grid-template-columns:1fr;gap:3rem}}
 
-/* ---- SPLIT (feature rows) ---- */
-.split{
-  display:grid;grid-template-columns:1fr 1fr;gap:clamp(3rem,6vw,8rem);
-  align-items:center;padding-top:8rem;padding-bottom:8rem;
-  border-bottom:1px solid var(--border);
-}
-.split.reverse .split-text{order:2}
-.split.reverse .split-vis{order:1}
-.split-label{
-  font-size:.65rem;text-transform:uppercase;letter-spacing:.3em;
-  color:var(--accent);margin-bottom:1.25rem;font-weight:600;
-}
-.split-title{
-  font-size:clamp(1.6rem,3.5vw,2.8rem);font-weight:700;
-  line-height:1.25;letter-spacing:-.02em;margin-bottom:1.25rem;
-}
-.split-title em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
-.split-body{color:var(--dim);line-height:1.8;font-weight:300;font-size:clamp(.9rem,1.2vw,1.05rem)}
-.split-vis{position:relative;display:flex;justify-content:center}
+/* ---- PHONE MOCKUP ---- */
+.phone-mock{width:clamp(210px,22vw,264px);flex-shrink:0}
+.phone-mock svg{width:100%;height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.1))}
 
-/* Phone mockup */
-.phone{
-  width:clamp(200px,22vw,260px);aspect-ratio:9/19.5;
-  border-radius:clamp(24px,3vw,36px);
-  background:var(--surface);
-  border:1px solid rgba(255,255,255,.08);
-  box-shadow:0 32px 64px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.03);
-  overflow:hidden;position:relative;
-}
-.phone-inner{padding:clamp(1.2rem,2vw,1.8rem);height:100%;display:flex;flex-direction:column;gap:.6rem}
-.phone-status{text-align:center;margin-bottom:.5rem}
-.phone-status .num{
-  font-size:clamp(2.2rem,4vw,3rem);font-weight:900;
-  color:var(--accent);line-height:1.2;
-}
-.phone-status .label{font-size:.6rem;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-top:.15rem}
-.phone-row{
-  height:clamp(36px,4vw,52px);border-radius:8px;
-  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.04);
-}
-.phone-row.accent{background:rgba(26,155,142,.06);border-color:rgba(26,155,142,.12)}
-.phone-cols{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+/* ---- FEAT DUAL (Stress + Training) ---- */
+.feat-dual{padding:clamp(5rem,10vw,9rem) 0}
+.feat-dual-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(1.5rem,3vw,2.5rem)}
+.feat-item{padding:clamp(2rem,3vw,2.8rem);border:1px solid var(--border);border-radius:8px;transition:border-color .25s}
+.feat-item:hover{border-color:rgba(0,0,0,.14)}
+.feat-item h3{font-size:clamp(1.15rem,1.8vw,1.4rem);font-weight:700;margin-bottom:.75rem;letter-spacing:-.01em}
+.feat-item p{color:var(--fg2);line-height:1.8;font-weight:300;font-size:clamp(.85rem,1.05vw,.95rem)}
+.feat-metric{display:flex;align-items:baseline;gap:.4rem;margin-bottom:1.5rem}
+.feat-metric .val{font-size:clamp(2rem,3vw,2.6rem);font-weight:900;letter-spacing:-.02em}
+.feat-metric .unit{font-size:.8rem;color:var(--fg2);font-weight:400}
+.feat-chart{margin-top:1.5rem}
+.feat-chart svg{width:100%;height:auto}
+@media(max-width:768px){.feat-dual-grid{grid-template-columns:1fr}}
 
-@media(max-width:768px){
-  .split{grid-template-columns:1fr;gap:3rem}
-  .split.reverse .split-text{order:1}
-  .split.reverse .split-vis{order:2}
-  .phone{width:200px}
-}
+/* ---- FEAT INDEX ---- */
+.feat-index{border-top:1px solid var(--border);padding:clamp(4rem,8vw,8rem) 0}
+.feat-index-header{margin-bottom:clamp(2rem,4vw,3.5rem)}
+.feat-index-header h2{font-size:clamp(1.3rem,2.2vw,1.8rem);font-weight:700;letter-spacing:-.02em}
+.feat-index-list{list-style:none}
+.feat-index-item{display:grid;grid-template-columns:clamp(1.5rem,3vw,2.5rem) 1fr;gap:.75rem;padding:clamp(.9rem,1.6vw,1.4rem) 0;border-bottom:1px solid var(--border);transition:background .2s;border-radius:0}
+.feat-index-item:first-child{border-top:1px solid var(--border)}
+.feat-index-item:hover{background:rgba(0,0,0,.012)}
+.feat-index-num{font-size:.72rem;color:var(--fg3);font-weight:400;padding-top:.15rem}
+.feat-index-body{display:grid;grid-template-columns:clamp(90px,18vw,170px) 1fr;gap:clamp(.75rem,2vw,2rem);align-items:baseline}
+.feat-index-name{font-size:clamp(.88rem,1.1vw,.98rem);font-weight:600}
+.feat-index-desc{font-size:clamp(.84rem,1vw,.92rem);color:var(--fg2);font-weight:300;line-height:1.65}
+@media(max-width:640px){.feat-index-body{grid-template-columns:1fr;gap:.25rem}}
 
-/* ---- NUMBERS ---- */
-.numbers{padding-top:10rem;padding-bottom:10rem;text-align:center}
-.numbers-heading{
-  font-size:clamp(1.8rem,4vw,3.2rem);font-weight:700;
-  line-height:1.3;letter-spacing:-.02em;
-  max-width:20ch;margin:0 auto 5rem;
-}
-.numbers-heading em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
-.numbers-row{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
-  background:var(--border);border:1px solid var(--border);
-}
-.num-cell{background:var(--bg);padding:clamp(1.5rem,3vw,3rem) 1rem;text-align:center}
-.num-cell .val{
-  font-size:clamp(2rem,4vw,3.5rem);font-weight:900;
-  color:var(--accent);line-height:1;
-}
-.num-cell .unit{font-size:.85rem;color:var(--dim);font-weight:300}
-.num-cell .desc{font-size:.8rem;color:var(--dim);margin-top:.5rem;font-weight:300}
-@media(max-width:640px){.numbers-row{grid-template-columns:repeat(2,1fr)}}
-
-/* ---- CARDS (horizontal) ---- */
-.cards-section{padding-top:8rem;padding-bottom:2rem}
-.cards-heading{
-  font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:700;
-  line-height:1.3;letter-spacing:-.02em;margin-bottom:3rem;
-}
-.cards-heading em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
-.cards-row{
-  display:flex;gap:1.25rem;overflow-x:auto;
-  padding-bottom:2rem;
-  scrollbar-width:none;
-  -ms-overflow-style:none;
-  scroll-snap-type:x mandatory;
-}
-.cards-row::-webkit-scrollbar{display:none}
-.card{
-  flex:0 0 clamp(280px,38vw,380px);
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:12px;padding:clamp(1.5rem,2.5vw,2.5rem);
-  scroll-snap-align:start;
-  position:relative;overflow:hidden;
-  transition:border-color .3s;
-}
-.card:hover{border-color:rgba(26,155,142,.3)}
-.card-num{
-  position:absolute;top:-.5rem;right:1rem;
-  font-size:clamp(4rem,7vw,6rem);font-weight:900;
-  color:var(--accent);opacity:.06;line-height:1;
-}
-.card-icon{
-  width:40px;height:40px;border-radius:10px;
-  background:rgba(26,155,142,.1);
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:1.5rem;font-size:1.1rem;
-}
-.card h3{font-size:1.1rem;font-weight:600;margin-bottom:.75rem}
-.card p{color:var(--dim);line-height:1.7;font-weight:300;font-size:.9rem}
-
-/* ---- CTA ---- */
-.closing{
-  padding-top:12rem;padding-bottom:12rem;text-align:center;
-}
-.closing h2{
-  font-size:clamp(2.4rem,6vw,4.5rem);font-weight:900;
-  line-height:1.2;letter-spacing:-.03em;
-}
-.closing h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
-.closing-sub{color:var(--dim);margin-top:1.5rem;font-size:.9rem;font-weight:300}
-.closing-btn{
-  display:inline-flex;align-items:center;gap:.6rem;
-  margin-top:2.5rem;padding:.85rem 2rem;
-  background:var(--fg);color:var(--bg);
-  border-radius:100px;font-size:.9rem;font-weight:600;
-  transition:opacity .2s;
-}
-.closing-btn:hover{opacity:.85}
-.closing-btn svg{width:18px;height:18px}
+/* ---- DOWNLOAD ---- */
+.download{background:var(--bg-dark);color:var(--fg-inv);padding:clamp(5rem,10vw,10rem) 0}
+.download-grid{display:grid;grid-template-columns:1fr auto;gap:clamp(3rem,6vw,6rem);align-items:end}
+.download h2{font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:700;line-height:1.35;letter-spacing:-.02em;margin-bottom:1.5rem}
+.download-sub{color:var(--fg-inv2);font-size:.88rem;font-weight:300;line-height:1.7}
+.download-actions{margin-top:2.5rem}
+.download-reqs{text-align:right}
+.download-reqs dt{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--fg-inv2);font-weight:400;margin-bottom:.3rem}
+.download-reqs dd{font-size:.88rem;font-weight:400;margin-bottom:1.2rem}
+@media(max-width:768px){.download-grid{grid-template-columns:1fr;gap:3rem}.download-reqs{text-align:left}}
 
 /* ---- FOOTER ---- */
-footer{
-  padding:2rem clamp(1.5rem,5vw,6rem);
-  border-top:1px solid var(--border);
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:.75rem;color:var(--dim);
-}
-@media(max-width:640px){footer{flex-direction:column;gap:.75rem;text-align:center}}
-
-/* ---- GSAP helpers ---- */
-.gs-hidden{opacity:0;transform:translateY(30px)}
+footer{padding:2rem 0;display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--fg2)}
+footer a{transition:color .2s}
+footer a:hover{color:var(--fg)}
+@media(max-width:640px){footer{flex-direction:column;gap:.5rem}}
 </style>
 </head>
 <body>
 
-<!-- Nav -->
-<nav class="nav">
-  <div class="nav-name">PulseConnect</div>
-  <div class="nav-links">
-    <a href="#features">기능</a>
-    <a href="#numbers">지표</a>
-    <a href="#download">다운로드</a>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">PulseConnect</div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#features">기능</a>
+        <a href="#download">다운로드</a>
+      </div>
+      <a href="#download" class="nav-cta">App Store</a>
+    </div>
   </div>
 </nav>
 
-<!-- Hero -->
-<section class="hero pad">
-  <span class="hero-tag gs-hidden">Apple Watch Health Analytics</span>
-  <h1 class="gs-hidden">당신의<br><em>맥박</em>에서<br>읽는 몸.</h1>
-  <p class="hero-desc gs-hidden">Apple Watch 센서 데이터를 분석해 바디 배터리, 훈련 부하, 스트레스 점수를 실시간으로 계산합니다.</p>
-  <a href="#download" class="hero-cta gs-hidden">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-    App Store
-  </a>
-  <div class="hero-visual">
-    <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="250" cy="250" r="230" stroke="var(--accent)" stroke-width=".8" opacity=".5"/>
-      <circle cx="250" cy="250" r="170" stroke="var(--accent)" stroke-width=".6" opacity=".35"/>
-      <circle cx="250" cy="250" r="110" stroke="var(--accent)" stroke-width=".4" opacity=".2"/>
-      <path d="M20 250h130l25-80 35 160 30-100 25 50h215" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <animate attributeName="stroke-dashoffset" from="800" to="0" dur="2.5s" fill="freeze"/>
-        <set attributeName="stroke-dasharray" to="800"/>
-      </path>
-    </svg>
-  </div>
-</section>
+<main>
 
-<!-- Ticker -->
-<div class="ticker">
-  <div class="ticker-track" id="ticker">
-    <span>Body Battery</span><span class="sep">/</span>
-    <span>Stress Score</span><span class="sep">/</span>
-    <span>Training Load</span><span class="sep">/</span>
-    <span>VO2 Max</span><span class="sep">/</span>
-    <span>Sleep Score</span><span class="sep">/</span>
-    <span>HRV Status</span><span class="sep">/</span>
-    <span>Fitness Age</span><span class="sep">/</span>
-    <span>Intensity Minutes</span><span class="sep">/</span>
-    <span>Body Battery</span><span class="sep">/</span>
-    <span>Stress Score</span><span class="sep">/</span>
-    <span>Training Load</span><span class="sep">/</span>
-    <span>VO2 Max</span><span class="sep">/</span>
-    <span>Sleep Score</span><span class="sep">/</span>
-    <span>HRV Status</span><span class="sep">/</span>
-    <span>Fitness Age</span><span class="sep">/</span>
-    <span>Intensity Minutes</span><span class="sep">/</span>
-  </div>
-</div>
-
-<!-- Feature 1: Body Battery -->
-<section class="split pad" id="features">
-  <div class="split-text gs-hidden">
-    <div class="split-label">01 Core</div>
-    <h2 class="split-title"><em>바디 배터리</em>로 하루를 설계하세요.</h2>
-    <p class="split-body">심박 변이도, 스트레스, 수면, 활동량을 종합해 0에서 100 사이의 에너지 잔량을 추정합니다. 아침에 확인하면 오늘의 운동 강도와 일정을 조절할 수 있습니다.</p>
-  </div>
-  <div class="split-vis gs-hidden">
-    <div class="phone">
-      <div class="phone-inner">
-        <div class="phone-status">
-          <div class="num">72</div>
-          <div class="label">Body Battery</div>
-        </div>
-        <div class="phone-row accent"></div>
-        <div class="phone-cols">
-          <div class="phone-row"></div>
-          <div class="phone-row"></div>
-        </div>
-        <div class="phone-row"></div>
-        <div class="phone-row"></div>
+<section class="hero wrap">
+  <div class="hero-content">
+    <div class="hero-left">
+      <h1>바디 배터리부터<br>피트니스 나이까지.</h1>
+    </div>
+    <div class="hero-right">
+      <p class="hero-desc">Apple Watch 센서 데이터를 분석해서 12가지 건강 지표를 무료로 계산해요. 전용 피트니스 기기 없이 바디 배터리, 스트레스 점수, 훈련 부하를 확인할 수 있어요.</p>
+      <div class="hero-actions">
+        <a href="#download" class="btn btn-dark">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          App Store에서 받기
+        </a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Feature 2: Stress -->
-<section class="split reverse pad">
-  <div class="split-text gs-hidden">
-    <div class="split-label">02 Tracking</div>
-    <h2 class="split-title">1분 단위 <em>스트레스</em> 추적.</h2>
-    <p class="split-body">심박 간격 패턴에서 자율 신경계 상태를 읽어냅니다. 스트레스와 회복의 비율을 하루 타임라인으로 확인하고, 나만의 패턴을 발견하세요.</p>
-  </div>
-  <div class="split-vis gs-hidden">
-    <div class="phone">
-      <div class="phone-inner">
-        <div class="phone-status">
-          <div class="num">32</div>
-          <div class="label">Stress Level</div>
-        </div>
-        <div class="phone-row accent"></div>
-        <div class="phone-row"></div>
-        <div class="phone-cols">
-          <div class="phone-row"></div>
-          <div class="phone-row"></div>
-        </div>
-        <div class="phone-row"></div>
+<section class="feat-primary" id="features">
+  <div class="wrap">
+    <div class="feat-primary-grid">
+      <div class="feat-primary-text">
+        <h2>에너지가 얼마나 남았는지<br>숫자 하나로 알 수 있어요.</h2>
+        <p>바디 배터리는 심박 변이도, 스트레스, 수면 품질, 활동량을 종합해서 현재 에너지를 0부터 100까지 계산해요. 아침에 확인하면 오늘 운동 강도와 일정을 조절할 수 있어요.</p>
+      </div>
+      <div class="phone-mock">
+        <svg viewBox="0 0 240 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="500" rx="36" fill="#111318"/>
+          <rect x="1" y="1" width="238" height="498" rx="35" stroke="rgba(255,255,255,.08)" fill="none"/>
+          <rect x="82" y="12" width="76" height="26" rx="13" fill="#000"/>
+          <text x="24" y="66" fill="rgba(255,255,255,.4)" font-family="'Noto Sans KR',sans-serif" font-size="11">바디 배터리</text>
+          <text x="24" y="110" fill="#1A9B8E" font-family="'Noto Sans KR',sans-serif" font-size="48" font-weight="900">72</text>
+          <text x="90" y="110" fill="rgba(255,255,255,.22)" font-family="'Noto Sans KR',sans-serif" font-size="13">/ 100</text>
+          <circle cx="120" cy="195" r="50" stroke="rgba(255,255,255,.04)" stroke-width="5.5" fill="none" stroke-dasharray="236 79" transform="rotate(135 120 195)"/>
+          <circle cx="120" cy="195" r="50" stroke="#1A9B8E" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-dasharray="170 145" transform="rotate(135 120 195)"/>
+          <text x="120" y="200" text-anchor="middle" fill="rgba(255,255,255,.25)" font-family="'Noto Sans KR',sans-serif" font-size="10">양호</text>
+          <rect x="20" y="268" width="96" height="50" rx="8" fill="rgba(255,255,255,.025)"/>
+          <text x="30" y="287" fill="rgba(255,255,255,.32)" font-family="'Noto Sans KR',sans-serif" font-size="9.5">HRV</text>
+          <text x="30" y="306" fill="#fff" font-family="'Noto Sans KR',sans-serif" font-size="16" font-weight="700">48</text>
+          <text x="54" y="306" fill="rgba(255,255,255,.25)" font-family="'Noto Sans KR',sans-serif" font-size="9">ms</text>
+          <rect x="124" y="268" width="96" height="50" rx="8" fill="rgba(255,255,255,.025)"/>
+          <text x="134" y="287" fill="rgba(255,255,255,.32)" font-family="'Noto Sans KR',sans-serif" font-size="9.5">스트레스</text>
+          <text x="134" y="306" fill="#fff" font-family="'Noto Sans KR',sans-serif" font-size="16" font-weight="700">32</text>
+          <text x="20" y="348" fill="rgba(255,255,255,.25)" font-family="'Noto Sans KR',sans-serif" font-size="9.5">24시간 추이</text>
+          <defs>
+            <linearGradient id="tf" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1A9B8E" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#1A9B8E" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polyline points="20,430 46,414 68,422 96,402 122,412 148,398 176,408 216,400" stroke="#1A9B8E" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+          <polygon points="20,430 46,414 68,422 96,402 122,412 148,398 176,408 216,400 216,442 20,442" fill="url(#tf)"/>
+          <text x="20" y="460" fill="rgba(255,255,255,.18)" font-family="'Noto Sans KR',sans-serif" font-size="8">0시</text>
+          <text x="118" y="460" text-anchor="middle" fill="rgba(255,255,255,.18)" font-family="'Noto Sans KR',sans-serif" font-size="8">12시</text>
+          <text x="216" y="460" text-anchor="end" fill="rgba(255,255,255,.18)" font-family="'Noto Sans KR',sans-serif" font-size="8">지금</text>
+        </svg>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Feature 3: Training -->
-<section class="split pad">
-  <div class="split-text gs-hidden">
-    <div class="split-label">03 Performance</div>
-    <h2 class="split-title"><em>훈련 부하</em>와 회복의 균형.</h2>
-    <p class="split-body">최근 7일간의 운동 강도를 누적합니다. 과훈련을 피하고 성장을 유지하는 적정 범위를 시각적으로 보여줍니다.</p>
-  </div>
-  <div class="split-vis gs-hidden">
-    <div class="phone">
-      <div class="phone-inner">
-        <div class="phone-status">
-          <div class="num">547</div>
-          <div class="label">Training Load</div>
+<section class="feat-dual">
+  <div class="wrap">
+    <div class="feat-dual-grid">
+      <div class="feat-item">
+        <div class="feat-metric">
+          <span class="val">32</span>
+          <span class="unit">스트레스 점수</span>
         </div>
-        <div class="phone-row accent"></div>
-        <div class="phone-row accent"></div>
-        <div class="phone-row"></div>
-        <div class="phone-cols">
-          <div class="phone-row"></div>
-          <div class="phone-row"></div>
+        <h3>1분 단위로 스트레스를 추적해요.</h3>
+        <p>심박 간격 패턴에서 자율 신경계 상태를 읽어내요. 하루 중 언제 스트레스를 받고 언제 회복하는지 타임라인으로 확인할 수 있어요.</p>
+        <div class="feat-chart">
+          <svg viewBox="0 0 320 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs><clipPath id="sc"><rect width="320" height="32" rx="6"/></clipPath></defs>
+            <g clip-path="url(#sc)">
+              <rect width="320" height="32" fill="rgba(0,0,0,.03)"/>
+              <rect x="0" width="50" height="32" fill="#1A9B8E" opacity=".45"/>
+              <rect x="50" width="70" height="32" fill="rgba(0,0,0,.06)"/>
+              <rect x="120" width="30" height="32" fill="#1A9B8E" opacity=".3"/>
+              <rect x="150" width="85" height="32" fill="rgba(0,0,0,.08)"/>
+              <rect x="235" width="85" height="32" fill="#1A9B8E" opacity=".4"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-metric">
+          <span class="val">547</span>
+          <span class="unit">주간 훈련 부하</span>
+        </div>
+        <h3>과훈련을 미리 잡아줘요.</h3>
+        <p>최근 7일간 운동 강도를 누적해서 훈련 부하를 계산해요. 적정 범위를 벗어나면 알려주니까 부상 없이 꾸준히 성장할 수 있어요.</p>
+        <div class="feat-chart">
+          <svg viewBox="0 0 280 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="30" x2="280" y2="30" stroke="rgba(0,0,0,.06)" stroke-width="1" stroke-dasharray="4 3"/>
+            <rect x="4" y="46" width="32" height="34" rx="4" fill="rgba(0,0,0,.045)"/>
+            <rect x="44" y="24" width="32" height="56" rx="4" fill="rgba(0,0,0,.045)"/>
+            <rect x="84" y="54" width="32" height="26" rx="4" fill="rgba(0,0,0,.045)"/>
+            <rect x="124" y="12" width="32" height="68" rx="4" fill="rgba(0,0,0,.045)"/>
+            <rect x="164" y="36" width="32" height="44" rx="4" fill="rgba(0,0,0,.045)"/>
+            <rect x="204" y="20" width="32" height="60" rx="4" fill="rgba(0,0,0,.045)"/>
+            <rect x="244" y="28" width="32" height="52" rx="4" fill="#1A9B8E" opacity=".5"/>
+            <text x="20" y="92" text-anchor="middle" fill="rgba(0,0,0,.2)" font-family="'Noto Sans KR',sans-serif" font-size="8">월</text>
+            <text x="60" y="92" text-anchor="middle" fill="rgba(0,0,0,.2)" font-family="'Noto Sans KR',sans-serif" font-size="8">화</text>
+            <text x="100" y="92" text-anchor="middle" fill="rgba(0,0,0,.2)" font-family="'Noto Sans KR',sans-serif" font-size="8">수</text>
+            <text x="140" y="92" text-anchor="middle" fill="rgba(0,0,0,.2)" font-family="'Noto Sans KR',sans-serif" font-size="8">목</text>
+            <text x="180" y="92" text-anchor="middle" fill="rgba(0,0,0,.2)" font-family="'Noto Sans KR',sans-serif" font-size="8">금</text>
+            <text x="220" y="92" text-anchor="middle" fill="rgba(0,0,0,.2)" font-family="'Noto Sans KR',sans-serif" font-size="8">토</text>
+            <text x="260" y="92" text-anchor="middle" fill="#1A9B8E" font-family="'Noto Sans KR',sans-serif" font-size="8" font-weight="500">오늘</text>
+          </svg>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Numbers -->
-<section class="numbers pad" id="numbers">
-  <h2 class="numbers-heading gs-hidden">Apple Watch가 수집하는 데이터, <em>계산은 여기서.</em></h2>
-  <div class="numbers-row">
-    <div class="num-cell gs-hidden">
-      <div class="val"><span class="count-up" data-to="12">0</span><span class="unit">종</span></div>
-      <div class="desc">건강 지표</div>
+<section class="feat-index">
+  <div class="wrap">
+    <div class="feat-index-header">
+      <h2>그 밖의 기능</h2>
     </div>
-    <div class="num-cell gs-hidden">
-      <div class="val"><span class="count-up" data-to="1440">0</span><span class="unit">회</span></div>
-      <div class="desc">일일 측정</div>
-    </div>
-    <div class="num-cell gs-hidden">
-      <div class="val"><span class="count-up" data-to="90">0</span><span class="unit">일</span></div>
-      <div class="desc">추세 분석</div>
-    </div>
-    <div class="num-cell gs-hidden">
-      <div class="val"><span class="count-up" data-to="0">0</span><span class="unit">원</span></div>
-      <div class="desc">구독 비용</div>
+    <ul class="feat-index-list">
+      <li class="feat-index-item">
+        <span class="feat-index-num">01</span>
+        <div class="feat-index-body">
+          <span class="feat-index-name">VO2 Max 추정</span>
+          <span class="feat-index-desc">유산소 체력의 핵심 지표를 Apple Watch 운동 데이터로 계산해요.</span>
+        </div>
+      </li>
+      <li class="feat-index-item">
+        <span class="feat-index-num">02</span>
+        <div class="feat-index-body">
+          <span class="feat-index-name">수면 단계 분석</span>
+          <span class="feat-index-desc">깊은 수면, 얕은 수면, REM, 깨어남을 구분해서 수면 품질을 점수로 보여줘요.</span>
+        </div>
+      </li>
+      <li class="feat-index-item">
+        <span class="feat-index-num">03</span>
+        <div class="feat-index-body">
+          <span class="feat-index-name">HRV 분석</span>
+          <span class="feat-index-desc">RMSSD, SDNN 지표를 일별 추세로 추적해요.</span>
+        </div>
+      </li>
+      <li class="feat-index-item">
+        <span class="feat-index-num">04</span>
+        <div class="feat-index-body">
+          <span class="feat-index-name">피트니스 나이</span>
+          <span class="feat-index-desc">실제 나이 대비 체력 연령을 VO2 Max와 활동량 기반으로 추정해요.</span>
+        </div>
+      </li>
+      <li class="feat-index-item">
+        <span class="feat-index-num">05</span>
+        <div class="feat-index-body">
+          <span class="feat-index-name">인텐시티 미닛</span>
+          <span class="feat-index-desc">WHO 권장 주간 활동량 기준 진행도를 추적해요.</span>
+        </div>
+      </li>
+      <li class="feat-index-item">
+        <span class="feat-index-num">06</span>
+        <div class="feat-index-body">
+          <span class="feat-index-name">EPOC 훈련 효과</span>
+          <span class="feat-index-desc">유산소, 무산소 효과를 구분해서 훈련 균형을 판단해요.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <div class="wrap">
+    <div class="download-grid">
+      <div class="download-main">
+        <h2>App Store에서<br>무료로 받을 수 있어요.</h2>
+        <p class="download-sub">Apple Watch가 이미 측정하고 있는 데이터를 활용해요.<br>추가 기기나 구독 없이 바로 시작할 수 있어요.</p>
+        <div class="download-actions">
+          <a href="#" class="btn btn-light">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            App Store에서 다운로드
+          </a>
+        </div>
+      </div>
+      <dl class="download-reqs">
+        <dt>시스템 요구사항</dt>
+        <dd>iOS 17 이상</dd>
+        <dt>호환 기기</dt>
+        <dd>Apple Watch Series 4 이상</dd>
+        <dt>가격</dt>
+        <dd>무료</dd>
+      </dl>
     </div>
   </div>
 </section>
 
-<!-- Cards -->
-<section class="cards-section pad">
-  <h2 class="cards-heading gs-hidden">시계가 재는 것,<br><em>앱이 세는 것.</em></h2>
-  <div class="cards-row">
-    <div class="card">
-      <div class="card-num">01</div>
-      <div class="card-icon">&#x2764;&#xFE0F;</div>
-      <h3>실시간 심박 모니터링</h3>
-      <p>안정시 심박, 운동 중 심박, 회복 심박을 구분해 기록합니다.</p>
-    </div>
-    <div class="card">
-      <div class="card-num">02</div>
-      <div class="card-icon">&#x1F4CA;</div>
-      <h3>HRV 분석</h3>
-      <p>RMSSD, SDNN 지표를 일별 추세로 보여줍니다.</p>
-    </div>
-    <div class="card">
-      <div class="card-num">03</div>
-      <div class="card-icon">&#x1F3CB;&#xFE0F;</div>
-      <h3>EPOC 훈련 효과</h3>
-      <p>유산소 효과와 무산소 효과를 구분해 훈련 균형을 판단합니다.</p>
-    </div>
-    <div class="card">
-      <div class="card-num">04</div>
-      <div class="card-icon">&#x1F4A4;</div>
-      <h3>수면 단계 추적</h3>
-      <p>깊은 수면, 얕은 수면, REM, 깨어남을 구분합니다.</p>
-    </div>
-    <div class="card">
-      <div class="card-num">05</div>
-      <div class="card-icon">&#x1F3AF;</div>
-      <h3>피트니스 나이</h3>
-      <p>실제 나이 대비 체력 연령을 추정합니다.</p>
-    </div>
-    <div class="card">
-      <div class="card-num">06</div>
-      <div class="card-icon">&#x26A1;</div>
-      <h3>인텐시티 미닛</h3>
-      <p>WHO 권장 주간 활동량 기준 진행도를 추적합니다.</p>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="closing pad" id="download">
-  <h2 class="gs-hidden"><em>맥박</em>이<br>말하는 것들.</h2>
-  <p class="closing-sub gs-hidden">iOS 17 이상 | Apple Watch Series 4 이상</p>
-  <a href="#" class="closing-btn gs-hidden">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-    App Store에서 다운로드
-  </a>
-</section>
+</main>
 
 <footer>
-  <span>&copy; 2026 PulseConnect</span>
-  <span><a href="https://github.com/bbdyno/PulseConnect-Site">GitHub</a></span>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+    <span>&copy; 2026 PulseConnect</span>
+    <span><a href="https://github.com/bbdyno/PulseConnect-Site">GitHub</a></span>
+  </div>
 </footer>
 
 <script>
 gsap.registerPlugin(ScrollTrigger);
 
-// Hero entrance
-gsap.utils.toArray('.hero .gs-hidden').forEach((el,i)=>{
-  gsap.to(el,{
-    opacity:1,y:0,duration:1,delay:.15+i*.12,
-    ease:'power3.out',
-    onStart(){el.classList.remove('gs-hidden')}
-  });
-});
+// Nav scroll
+const nav=document.getElementById('nav');
+const onScroll=()=>nav.classList.toggle('scrolled',window.scrollY>40);
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
 
-// Scroll-triggered reveals
-gsap.utils.toArray('section .gs-hidden, .numbers .gs-hidden').forEach((el,i)=>{
-  const rect=el.getBoundingClientRect();
-  if(rect.top < window.innerHeight){
-    gsap.set(el,{opacity:1,y:0});
-    el.classList.remove('gs-hidden');
-  } else {
-    ScrollTrigger.create({
-      trigger:el,start:'top 88%',once:true,
-      onEnter(){
-        gsap.to(el,{opacity:1,y:0,duration:.7,ease:'power3.out'});
-        el.classList.remove('gs-hidden');
-      }
-    });
+// Set initial animation states (content visible without JS)
+gsap.set('.hero h1',{clipPath:'inset(100% 0% 0% 0%)'});
+gsap.set('.hero-desc, .hero-actions',{opacity:0,y:20});
+gsap.set('.feat-primary-text',{opacity:0,x:-20});
+gsap.set('.phone-mock',{opacity:0,y:28});
+gsap.set('.feat-item',{opacity:0,y:18});
+gsap.set('.feat-index-item',{opacity:0,x:-14});
+gsap.set('.download-main, .download-reqs',{opacity:0,y:18});
+
+// Hero entrance
+const heroTl=gsap.timeline({delay:.25});
+heroTl
+  .to('.hero h1',{clipPath:'inset(0% 0% 0% 0%)',duration:.85,ease:'power3.inOut'})
+  .to('.hero-desc',{opacity:1,y:0,duration:.6,ease:'power2.out'},'-.35')
+  .to('.hero-actions',{opacity:1,y:0,duration:.5,ease:'power2.out'},'-.25');
+
+// Body Battery section
+ScrollTrigger.create({
+  trigger:'.feat-primary',start:'top 78%',once:true,
+  onEnter(){
+    gsap.to('.feat-primary-text',{opacity:1,x:0,duration:.7,ease:'power2.out'});
+    gsap.to('.phone-mock',{opacity:1,y:0,duration:.8,delay:.12,ease:'power2.out'});
   }
 });
 
 // Phone parallax
-gsap.utils.toArray('.phone').forEach(phone=>{
-  gsap.to(phone,{
-    scrollTrigger:{trigger:phone,start:'top bottom',end:'bottom top',scrub:1},
-    y:-40,ease:'none'
-  });
+gsap.to('.phone-mock',{
+  scrollTrigger:{trigger:'.feat-primary',start:'top bottom',end:'bottom top',scrub:1.2},
+  y:-24,ease:'none'
 });
 
-// Count-up
-gsap.utils.toArray('.count-up').forEach(el=>{
-  const target=parseInt(el.dataset.to);
+// Dual features
+gsap.utils.toArray('.feat-item').forEach((el,i)=>{
   ScrollTrigger.create({
-    trigger:el,start:'top 90%',once:true,
-    onEnter(){
-      gsap.to({v:0},{v:target,duration:1.4,ease:'power2.out',
-        onUpdate(){el.textContent=Math.round(this.targets()[0].v).toLocaleString()}
-      });
-    }
+    trigger:el,start:'top 86%',once:true,
+    onEnter(){gsap.to(el,{opacity:1,y:0,duration:.6,delay:i*.08,ease:'power2.out'})}
   });
 });
 
-// Cards drag-scroll hint
-const row=document.querySelector('.cards-row');
-if(row){
-  let isDown=false,startX,scrollL;
-  row.addEventListener('mousedown',e=>{isDown=true;startX=e.pageX-row.offsetLeft;scrollL=row.scrollLeft;row.style.cursor='grabbing'});
-  row.addEventListener('mouseleave',()=>{isDown=false;row.style.cursor=''});
-  row.addEventListener('mouseup',()=>{isDown=false;row.style.cursor=''});
-  row.addEventListener('mousemove',e=>{
-    if(!isDown)return;e.preventDefault();
-    row.scrollLeft=scrollL-(e.pageX-row.offsetLeft-startX)*1.5;
+// Feature index
+gsap.utils.toArray('.feat-index-item').forEach((el,i)=>{
+  ScrollTrigger.create({
+    trigger:el,start:'top 92%',once:true,
+    onEnter(){gsap.to(el,{opacity:1,x:0,duration:.45,delay:i*.05,ease:'power2.out'})}
   });
-}
+});
+
+// Download
+ScrollTrigger.create({
+  trigger:'.download',start:'top 78%',once:true,
+  onEnter(){
+    gsap.to('.download-main',{opacity:1,y:0,duration:.7,ease:'power2.out'});
+    gsap.to('.download-reqs',{opacity:1,y:0,duration:.6,delay:.1,ease:'power2.out'});
+  }
+});
 </script>
 </body>
 </html>
