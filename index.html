@@ -6,6 +6,7 @@
 <title>PulseConnect</title>
 <meta name="description" content="Apple Watch 건강 데이터를 더 깊이 분석합니다.">
 <meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -22,6 +23,10 @@
   --gray-600:#48484A;
   --black:#000000;
   --text:#1D1D1F;
+  --green:#30D158;
+  --yellow:#FFD60A;
+  --red:#FF453A;
+  --blue:#0A84FF;
   --sans:'Noto Sans KR',system-ui,-apple-system,sans-serif;
 }
 html{font-size:16px;scroll-behavior:auto}
@@ -39,24 +44,27 @@ body{background:var(--black);color:var(--white);font-family:var(--sans);overflow
 @media(hover:none){.cursor{display:none}body{cursor:auto}}
 
 .scroll-progress{
-  position:fixed;top:0;left:0;height:1px;z-index:9998;
+  position:fixed;top:0;left:0;width:100%;height:1px;z-index:9998;
   background:var(--gray-400);transform-origin:left;transform:scaleX(0);
 }
 
-/* 네비게이션 */
+/* ===== 네비게이션 ===== */
 .nav{
   position:fixed;top:0;left:0;right:0;z-index:100;
   display:flex;justify-content:space-between;align-items:center;
   padding:1.5rem clamp(2rem,6vw,8rem);
   mix-blend-mode:difference;color:#fff;
 }
+.nav-brand{display:flex;align-items:center;gap:.5rem}
+.nav-icon{width:24px;height:24px;border-radius:5px;overflow:hidden}
+.nav-icon img{width:100%;height:100%;display:block}
 .nav-name{font-weight:700;font-size:.9rem;letter-spacing:-.02em}
 .nav-cta{
   font-size:.75rem;font-weight:500;letter-spacing:.02em;
   color:inherit;text-decoration:none;
 }
 
-/* ===== 히어로: 순검정 위 흰 텍스트 ===== */
+/* ===== 히어로 ===== */
 .hero{
   height:100vh;position:relative;
   display:flex;align-items:center;
@@ -92,7 +100,32 @@ body{background:var(--black);color:var(--white);font-family:var(--sans);overflow
 }
 @keyframes pulse-line{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(.4);opacity:1}}
 
-/* ===== 폰 여정: 순백 배경 ===== */
+/* ===== 핵심 수치 섹션 ===== */
+.stats{
+  background:var(--black);
+  padding:clamp(4rem,8vh,8rem) clamp(2rem,6vw,8rem);
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(2rem,4vw,4rem);
+  max-width:900px;
+}
+.stat-item{text-align:left}
+.stat-num{
+  font-size:clamp(2.5rem,5vw,4rem);font-weight:900;
+  letter-spacing:-.04em;line-height:1;
+}
+.stat-num .accent{color:var(--green)}
+.stat-label{
+  margin-top:.6rem;font-size:clamp(.8rem,1vw,.9rem);
+  color:var(--gray-400);font-weight:300;line-height:1.6;
+}
+@media(max-width:640px){
+  .stats-grid{grid-template-columns:1fr;gap:2.5rem}
+}
+
+/* ===== 폰 여정 ===== */
 .journey{position:relative;background:var(--white)}
 .journey-pin{
   height:100vh;display:flex;align-items:center;justify-content:center;
@@ -131,7 +164,24 @@ body{background:var(--black);color:var(--white);font-family:var(--sans);overflow
   .phone-frame{width:200px}
 }
 
-/* ===== 기능 목록: 쿨 그레이 배경 ===== */
+/* ===== 메시지 섹션 ===== */
+.message{
+  background:var(--white);
+  padding:clamp(6rem,14vh,14rem) clamp(2rem,6vw,8rem);
+  text-align:center;
+}
+.message-text{
+  font-size:clamp(1.6rem,3.5vw,3rem);font-weight:700;
+  line-height:1.4;letter-spacing:-.03em;color:var(--text);
+  max-width:18ch;margin:0 auto;
+}
+.message-sub{
+  margin-top:1.5rem;font-size:clamp(.85rem,1.1vw,.95rem);
+  color:var(--gray-400);line-height:1.8;font-weight:300;
+  max-width:36ch;margin-left:auto;margin-right:auto;
+}
+
+/* ===== 기능 목록 ===== */
 .features{
   padding:clamp(6rem,12vh,12rem) clamp(2rem,6vw,8rem);
   background:var(--gray-50);
@@ -164,7 +214,7 @@ body{background:var(--black);color:var(--white);font-family:var(--sans);overflow
   .feat-item .desc{text-align:left;max-width:none;width:100%;padding-left:2rem}
 }
 
-/* ===== 다운로드: 순검정 ===== */
+/* ===== 다운로드 ===== */
 .download{
   background:var(--black);color:var(--white);
   padding:clamp(6rem,14vh,14rem) clamp(2rem,6vw,8rem);
@@ -173,12 +223,15 @@ body{background:var(--black);color:var(--white);font-family:var(--sans);overflow
   display:grid;grid-template-columns:1fr auto;gap:clamp(3rem,8vw,10rem);
   align-items:end;
 }
+.dl-top{display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:2rem}
+.dl-icon{width:72px;height:72px;border-radius:16px;overflow:hidden;flex-shrink:0}
+.dl-icon img{width:100%;height:100%;display:block}
 .dl-title{
   font-size:clamp(2rem,5vw,4rem);font-weight:900;
   line-height:1.2;letter-spacing:-.03em;
 }
 .dl-sub{
-  margin-top:1.5rem;font-size:clamp(.85rem,1.1vw,.95rem);
+  margin-top:1rem;font-size:clamp(.85rem,1.1vw,.95rem);
   color:var(--gray-600);line-height:1.8;font-weight:300;
 }
 .dl-btn{
@@ -198,23 +251,35 @@ body{background:var(--black);color:var(--white);font-family:var(--sans);overflow
 /* ===== 푸터 ===== */
 footer{
   background:var(--black);color:var(--gray-600);
-  padding:2rem clamp(2rem,6vw,8rem);
+  padding:3rem clamp(2rem,6vw,8rem) 2rem;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.footer-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:3rem;
+}
+.footer-brand{display:flex;align-items:center;gap:.5rem}
+.footer-brand-icon{width:28px;height:28px;border-radius:6px;overflow:hidden}
+.footer-brand-icon img{width:100%;height:100%;display:block}
+.footer-brand-name{font-weight:700;font-size:.85rem;color:var(--gray-400)}
+.footer-links{display:flex;gap:2rem}
+.footer-links a{color:var(--gray-600);text-decoration:none;font-size:.8rem;font-weight:400;transition:color .2s}
+.footer-links a:hover{color:var(--gray-400)}
+.footer-bottom{
   display:flex;justify-content:space-between;
-  font-size:.75rem;border-top:1px solid rgba(255,255,255,.06);
+  font-size:.7rem;color:var(--gray-600);
+  padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.04);
 }
-footer a{color:var(--gray-400);text-decoration:none}
-@media(max-width:640px){footer{flex-direction:column;gap:.5rem;text-align:center}}
+@media(max-width:640px){
+  .footer-top,.footer-bottom{flex-direction:column;gap:1rem}
+  .footer-links{flex-direction:column;gap:.8rem}
+}
 
-/* ===== 흑백 전환 경계선 ===== */
-.section-transition{
-  height:30vh;position:relative;overflow:hidden;
-}
-.section-transition.to-white{
-  background:linear-gradient(to bottom,var(--black),var(--white));
-}
-.section-transition.to-black{
-  background:linear-gradient(to bottom,var(--gray-50),var(--black));
-}
+/* ===== 경계 그라데이션 ===== */
+.section-transition{height:30vh;position:relative;overflow:hidden}
+.section-transition.to-white{background:linear-gradient(to bottom,var(--black),var(--white))}
+.section-transition.to-gray{background:linear-gradient(to bottom,var(--white),var(--gray-50))}
+.section-transition.to-black{background:linear-gradient(to bottom,var(--gray-50),var(--black))}
 </style>
 </head>
 <body>
@@ -223,11 +288,14 @@ footer a{color:var(--gray-400);text-decoration:none}
 <div class="scroll-progress" id="progress"></div>
 
 <nav class="nav">
-  <div class="nav-name">PulseConnect</div>
+  <div class="nav-brand">
+    <div class="nav-icon"><img src="icon.svg" alt=""></div>
+    <div class="nav-name">PulseConnect</div>
+  </div>
   <a href="#download" class="nav-cta">다운로드</a>
 </nav>
 
-<!-- ===== 히어로: 검정 ===== -->
+<!-- ===== 히어로 ===== -->
 <section class="hero" id="hero">
   <div class="hero-wrap">
     <h1 class="hero-title" id="heroTitle">
@@ -243,10 +311,28 @@ footer a{color:var(--gray-400);text-decoration:none}
   <div class="hero-scroll"><span>SCROLL</span><div class="line"></div></div>
 </section>
 
+<!-- ===== 핵심 수치 ===== -->
+<section class="stats" id="stats">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-num"><span class="accent">12</span>가지</div>
+      <div class="stat-label">건강 지표를 하나의 앱에서</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><span class="accent">1</span>분</div>
+      <div class="stat-label">간격으로 실시간 측정</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><span class="accent">7</span>일</div>
+      <div class="stat-label">추세를 한눈에 파악</div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== 흑에서 백으로 전환 ===== -->
 <div class="section-transition to-white"></div>
 
-<!-- ===== 폰 여정: 순백 ===== -->
+<!-- ===== 폰 여정 ===== -->
 <section class="journey" id="journey">
   <div class="journey-pin" id="journeyPin">
     <div class="phone-frame" id="phoneFrame">
@@ -366,6 +452,15 @@ footer a{color:var(--gray-400);text-decoration:none}
   </div>
 </section>
 
+<!-- ===== 메시지 ===== -->
+<section class="message" id="message">
+  <p class="message-text">가민이 계산하던 지표를, 애플워치 하나로.</p>
+  <p class="message-sub">추가 기기 없이, 이미 차고 있는 시계가 측정한 데이터만으로 충분해요.</p>
+</section>
+
+<!-- ===== 흰에서 쿨 그레이로 전환 ===== -->
+<div class="section-transition to-gray"></div>
+
 <!-- ===== 추가 기능 ===== -->
 <section class="features" id="features">
   <div class="features-label">그 밖의 기능</div>
@@ -384,6 +479,13 @@ footer a{color:var(--gray-400);text-decoration:none}
 <section class="download" id="download">
   <div class="dl-grid">
     <div>
+      <div class="dl-top">
+        <div class="dl-icon"><img src="icon.svg" alt="PulseConnect"></div>
+        <div>
+          <div style="font-size:.7rem;color:var(--gray-600);letter-spacing:.1em;font-weight:400;margin-bottom:.3rem">PULSECONNECT</div>
+          <div style="font-size:.85rem;color:var(--gray-400);font-weight:300">건강 데이터 분석</div>
+        </div>
+      </div>
       <h2 class="dl-title">무료로<br>시작하세요.</h2>
       <p class="dl-sub">추가 기기나 구독 없이<br>Apple Watch 데이터만으로 충분해요.</p>
       <a href="#" class="dl-btn">
@@ -400,8 +502,20 @@ footer a{color:var(--gray-400);text-decoration:none}
 </section>
 
 <footer>
-  <span>&copy; 2026 PulseConnect</span>
-  <a href="https://github.com/bbdyno/PulseConnect-Site">GitHub</a>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-brand-icon"><img src="icon.svg" alt=""></div>
+      <div class="footer-brand-name">PulseConnect</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/bbdyno/PulseConnect">GitHub</a>
+      <a href="https://github.com/bbdyno/PulseConnect-Site">사이트 소스</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 PulseConnect</span>
+    <span>Apple Watch는 Apple Inc.의 상표입니다.</span>
+  </div>
 </footer>
 
 <script>
@@ -421,6 +535,7 @@ gsap.to('#progress',{
   scrollTrigger:{trigger:'body',start:'top top',end:'bottom bottom',scrub:.3}
 });
 
+// 히어로 애니메이션
 gsap.from('.hero-title .word',{
   y:60,opacity:0,duration:1,stagger:.08,ease:'power3.out',delay:.2
 });
@@ -433,6 +548,16 @@ gsap.to('.hero-wrap',{
   scrollTrigger:{trigger:'.hero',start:'top top',end:'60% top',scrub:1}
 });
 
+// 핵심 수치 애니메이션
+gsap.utils.toArray('.stat-item').forEach((item,i)=>{
+  gsap.from(item,{
+    y:40,opacity:0,duration:.8,
+    scrollTrigger:{trigger:item,start:'top 85%',once:true},
+    delay:i*.12
+  });
+});
+
+// 폰 여정
 const screens=[
   document.getElementById('screen1'),
   document.getElementById('screen2'),
@@ -481,6 +606,17 @@ ScrollTrigger.create({
   }
 });
 
+// 메시지 섹션
+gsap.from('.message-text',{
+  y:30,opacity:0,duration:1,
+  scrollTrigger:{trigger:'.message',start:'top 70%',once:true}
+});
+gsap.from('.message-sub',{
+  y:20,opacity:0,duration:.8,delay:.2,
+  scrollTrigger:{trigger:'.message',start:'top 70%',once:true}
+});
+
+// 기능 목록
 gsap.utils.toArray('.feat-item').forEach((item,i)=>{
   gsap.from(item,{
     x:-30,opacity:0,duration:.6,
@@ -489,8 +625,13 @@ gsap.utils.toArray('.feat-item').forEach((item,i)=>{
   });
 });
 
+// 다운로드 섹션
+gsap.from('.dl-top',{
+  y:20,opacity:0,duration:.6,
+  scrollTrigger:{trigger:'.download',start:'top 70%',once:true}
+});
 gsap.from('.dl-title',{
-  y:40,opacity:0,
+  y:40,opacity:0,duration:.8,delay:.1,
   scrollTrigger:{trigger:'.download',start:'top 70%',once:true}
 });
 gsap.from('.dl-specs > div',{
